@@ -1,0 +1,237 @@
+name: si-tuition
+
+x-service-env: &service-env
+  AMQP_HOST: rabbitmq
+  AMQP_PORT: "5672"
+  AMQP_TLS: ${AMQP_TLS:-false}
+  PREFETCH: ${PREFETCH:-20}
+  RETRY_MAX: ${RETRY_MAX:-3}
+  RETRY_DELAYS_MS: ${RETRY_DELAYS_MS:-5000,30000,120000}
+  HTTP_TIMEOUT_S: ${HTTP_TIMEOUT_S:-3}
+  DB_STATEMENT_TIMEOUT_MS: ${DB_STATEMENT_TIMEOUT_MS:-2000}
+  AMQP_CONFIRM_TIMEOUT_S: ${AMQP_CONFIRM_TIMEOUT_S:-5}
+  SHUTDOWN_GRACE_S: ${SHUTDOWN_GRACE_S:-30}
+  JWT_SECRET: ${JWT_SECRET:?run make init-env}
+  API_KEY_SERVICE: ${API_KEY_SERVICE:?run make init-env}
+  TZ: UTC
+
+x-healthcheck-http: &hc-http
+  interval: 10s
+  timeout: 3s
+  retries: 6
+  start_period: 15s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make init-env}
+      DB_PASSWORD_ACADEMIC: ${DB_PASSWORD_ACADEMIC:?run make init-env}
+      DB_PASSWORD_FINANCE: ${DB_PASSWORD_FINANCE:?run make init-env}
+      DB_PASSWORD_NOTIFICATION: ${DB_PASSWORD_NOTIFICATION:?run make init-env}
+      DB_PASSWORD_INTEGRATION: ${DB_PASSWORD_INTEGRATION:?run make init-env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [si-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_ADMIN_PASSWORD:?run make init-env}
+    ports:
+      - "15672:15672"
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    networks: [si-net]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  broker-init:
+    build: ./infra/broker-init
+    restart: "no"
+    environment:
+      RABBITMQ_API: http://rabbitmq:15672/api
+      RABBITMQ_ADMIN_USER: admin
+      RABBITMQ_ADMIN_PASSWORD: ${RABBITMQ_ADMIN_PASSWORD:?run make init-env}
+      AMQP_PASSWORD_ACADEMIC: ${AMQP_PASSWORD_ACADEMIC:?run make init-env}
+      AMQP_PASSWORD_INTEGRATION: ${AMQP_PASSWORD_INTEGRATION:?run make init-env}
+      AMQP_PASSWORD_FINANCE: ${AMQP_PASSWORD_FINANCE:?run make init-env}
+      AMQP_PASSWORD_NOTIFICATION: ${AMQP_PASSWORD_NOTIFICATION:?run make init-env}
+    volumes:
+      - ./infra/rabbitmq/topology.json:/app/topology.json:ro
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks: [si-net]
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"
+    networks: [si-net]
+
+  academic-api:
+    build:
+      context: .
+      dockerfile: services/academic/Dockerfile
+    command: ["uvicorn", "academic_app.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: academic
+      DATABASE_URL: postgresql+psycopg://academic:${DB_PASSWORD_ACADEMIC}@postgres:5432/academic
+      AMQP_USER: academic
+      AMQP_PASSWORD: ${AMQP_PASSWORD_ACADEMIC}
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      broker-init:
+        condition: service_completed_successfully
+    networks: [si-net]
+    healthcheck:
+      <<: *hc-http
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8001/health')"]
+    stop_grace_period: 35s
+
+  academic-relay:
+    build:
+      context: .
+      dockerfile: services/academic/Dockerfile
+    command: ["python", "-m", "academic_app.outbox_relay"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: academic-relay
+      DATABASE_URL: postgresql+psycopg://academic:${DB_PASSWORD_ACADEMIC}@postgres:5432/academic
+      AMQP_USER: academic
+      AMQP_PASSWORD: ${AMQP_PASSWORD_ACADEMIC}
+      OUTBOX_POLL_MS: ${OUTBOX_POLL_MS:-200}
+      OUTBOX_BATCH: ${OUTBOX_BATCH:-100}
+    depends_on:
+      academic-api:
+        condition: service_healthy
+    networks: [si-net]
+    stop_grace_period: 35s
+
+  integration-svc:
+    build:
+      context: .
+      dockerfile: services/integration/Dockerfile
+    command: ["uvicorn", "integration_app.main:app", "--host", "0.0.0.0", "--port", "8004"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: integration
+      DATABASE_URL: postgresql+psycopg://integration:${DB_PASSWORD_INTEGRATION}@postgres:5432/integration
+      AMQP_USER: integration
+      AMQP_PASSWORD: ${AMQP_PASSWORD_INTEGRATION}
+      ALERT_FAIL_THRESHOLD: ${ALERT_FAIL_THRESHOLD:-5}
+      ALERT_WINDOW_S: ${ALERT_WINDOW_S:-300}
+      ALERT_DISPLAY_S: ${ALERT_DISPLAY_S:-60}
+    ports:
+      - "8004:8004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      broker-init:
+        condition: service_completed_successfully
+    networks: [si-net]
+    healthcheck:
+      <<: *hc-http
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8004/health')"]
+    stop_grace_period: 35s
+
+  finance-svc:
+    build:
+      context: .
+      dockerfile: services/finance/Dockerfile
+    command: ["uvicorn", "finance_app.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: finance
+      DATABASE_URL: postgresql+psycopg://finance:${DB_PASSWORD_FINANCE}@postgres:5432/finance
+      AMQP_USER: finance
+      AMQP_PASSWORD: ${AMQP_PASSWORD_FINANCE}
+      DUE_DAYS: ${DUE_DAYS:-15}
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      broker-init:
+        condition: service_completed_successfully
+    networks: [si-net]
+    healthcheck:
+      <<: *hc-http
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8002/health')"]
+    stop_grace_period: 35s
+
+  notification-svc:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    command: ["uvicorn", "notification_app.main:app", "--host", "0.0.0.0", "--port", "8003"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: notification
+      DATABASE_URL: postgresql+psycopg://notification:${DB_PASSWORD_NOTIFICATION}@postgres:5432/notification
+      AMQP_USER: notification
+      AMQP_PASSWORD: ${AMQP_PASSWORD_NOTIFICATION}
+      NOTIFY_CHANNEL: ${NOTIFY_CHANNEL:-EMAIL_SANDBOX}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      broker-init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    networks: [si-net]
+    healthcheck:
+      <<: *hc-http
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8003/health')"]
+    stop_grace_period: 35s
+
+  seed:
+    build: ./scripts/seed
+    restart: "no"
+    environment:
+      ACADEMIC_URL: http://academic-api:8001
+      FINANCE_URL: http://finance-svc:8002
+      NOTIFICATION_URL: http://notification-svc:8003
+      API_KEY_SERVICE: ${API_KEY_SERVICE:?run make init-env}
+      SEED_RATE_THEORY: ${SEED_RATE_THEORY:-500000}
+      SEED_RATE_PRACTICE: ${SEED_RATE_PRACTICE:-650000}
+      SEED_SEMESTER: ${SEED_SEMESTER:-2026-1}
+    depends_on:
+      academic-api:
+        condition: service_healthy
+      finance-svc:
+        condition: service_healthy
+      notification-svc:
+        condition: service_healthy
+      integration-svc:
+        condition: service_healthy
+    networks: [si-net]
+
+networks:
+  si-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  rabbitmqdata:

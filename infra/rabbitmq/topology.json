@@ -1,0 +1,52 @@
+{
+  "vhost": "/",
+  "exchanges": [
+    {"name": "academic.events", "type": "topic", "durable": true},
+    {"name": "integration.out", "type": "topic", "durable": true},
+    {"name": "finance.events", "type": "topic", "durable": true},
+    {"name": "notification.events", "type": "topic", "durable": true},
+    {"name": "integration.log", "type": "direct", "durable": true}
+  ],
+  "queues": [
+    {"name": "il.registration.in", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.registration.in.retry.1", "durable": true, "args": {"x-message-ttl": 5000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.registration.in"}},
+    {"name": "il.registration.in.retry.2", "durable": true, "args": {"x-message-ttl": 30000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.registration.in"}},
+    {"name": "il.registration.in.retry.3", "durable": true, "args": {"x-message-ttl": 120000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.registration.in"}},
+    {"name": "il.registration.in.dlq", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "finance.registration.in", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "finance.registration.in.retry.1", "durable": true, "args": {"x-message-ttl": 5000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "finance.registration.in"}},
+    {"name": "finance.registration.in.retry.2", "durable": true, "args": {"x-message-ttl": 30000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "finance.registration.in"}},
+    {"name": "finance.registration.in.retry.3", "durable": true, "args": {"x-message-ttl": 120000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "finance.registration.in"}},
+    {"name": "finance.registration.in.dlq", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.receivable.in", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.receivable.in.retry.1", "durable": true, "args": {"x-message-ttl": 5000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.receivable.in"}},
+    {"name": "il.receivable.in.retry.2", "durable": true, "args": {"x-message-ttl": 30000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.receivable.in"}},
+    {"name": "il.receivable.in.retry.3", "durable": true, "args": {"x-message-ttl": 120000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.receivable.in"}},
+    {"name": "il.receivable.in.dlq", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "notification.receivable.in", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "notification.receivable.in.retry.1", "durable": true, "args": {"x-message-ttl": 5000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "notification.receivable.in"}},
+    {"name": "notification.receivable.in.retry.2", "durable": true, "args": {"x-message-ttl": 30000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "notification.receivable.in"}},
+    {"name": "notification.receivable.in.retry.3", "durable": true, "args": {"x-message-ttl": 120000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "notification.receivable.in"}},
+    {"name": "notification.receivable.in.dlq", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.notification.result.in", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.notification.result.in.retry.1", "durable": true, "args": {"x-message-ttl": 5000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.notification.result.in"}},
+    {"name": "il.notification.result.in.retry.2", "durable": true, "args": {"x-message-ttl": 30000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.notification.result.in"}},
+    {"name": "il.notification.result.in.retry.3", "durable": true, "args": {"x-message-ttl": 120000, "x-dead-letter-exchange": "", "x-dead-letter-routing-key": "il.notification.result.in"}},
+    {"name": "il.notification.result.in.dlq", "durable": true, "args": {"x-queue-type": "quorum"}},
+    {"name": "il.log.in", "durable": true, "args": {"x-queue-type": "quorum"}}
+  ],
+  "bindings": [
+    {"source": "academic.events", "destination": "il.registration.in", "routing_key": "registration.*"},
+    {"source": "integration.out", "destination": "finance.registration.in", "routing_key": "finance.registration"},
+    {"source": "finance.events", "destination": "il.receivable.in", "routing_key": "receivable.created"},
+    {"source": "integration.out", "destination": "notification.receivable.in", "routing_key": "notification.receivable"},
+    {"source": "notification.events", "destination": "il.notification.result.in", "routing_key": "notification.*"},
+    {"source": "integration.log", "destination": "il.log.in", "routing_key": "transaction.step"}
+  ],
+  "users": [
+    {"name": "academic", "password_env": "AMQP_PASSWORD_ACADEMIC", "configure": "^$", "write": "^(academic\\.events|integration\\.log)$", "read": "^$"},
+    {"name": "integration", "password_env": "AMQP_PASSWORD_INTEGRATION", "configure": "^(il|finance|notification)\\..*\\.dlq$", "write": "^(integration\\.out|amq\\.default)$", "read": "^(il\\..*|finance\\..*\\.dlq|notification\\..*\\.dlq)$"},
+    {"name": "finance", "password_env": "AMQP_PASSWORD_FINANCE", "configure": "^$", "write": "^(finance\\.events|integration\\.log|amq\\.default)$", "read": "^finance\\..*$"},
+    {"name": "notification", "password_env": "AMQP_PASSWORD_NOTIFICATION", "configure": "^$", "write": "^(notification\\.events|integration\\.log|amq\\.default)$", "read": "^notification\\..*$"}
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:thht:ReceivableCreated:1.0",
+  "title": "ReceivableCreated 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "transactionId",
+    "type",
+    "version",
+    "timestamp",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "pattern": "^evt-[0-9A-Za-z_-]+$"
+    },
+    "transactionId": {
+      "type": "string",
+      "pattern": "^trx-[0-9]{8}-[0-9a-z]{4,}$"
+    },
+    "type": {
+      "const": "ReceivableCreated"
+    },
+    "version": {
+      "const": "1.0"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receivableId",
+        "studentId",
+        "semester",
+        "totalAmount",
+        "currency",
+        "status",
+        "dueDate",
+        "updatedAt",
+        "changeType"
+      ],
+      "properties": {
+        "receivableId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "studentId": {
+          "type": "string",
+          "pattern": "^SV[0-9]{3,8}$"
+        },
+        "semester": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[123]$"
+        },
+        "totalAmount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "const": "VND"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "UNPAID",
+            "CANCELLED",
+            "PAID"
+          ]
+        },
+        "dueDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+        },
+        "changeType": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "UPDATED",
+            "REACTIVATED",
+            "CANCELLED"
+          ]
+        }
+      }
+    }
+  }
+}
