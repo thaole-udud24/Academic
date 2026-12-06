@@ -11,7 +11,8 @@ from common.db import create_tables, make_engine, make_session_factory
 from common.logging import configure, get_logger
 from common.security import Principal, require
 from academic_app import registration_service as service
-from academic_app.models import (Base, CompletedCourse, Course, CoursePrerequisite, Student)
+from academic_app.models import (Base, CompletedCourse, Course, CoursePrerequisite, Registration,
+                                 RegistrationItem, Student)
 
 log = get_logger("academic")
 state: dict = {}
@@ -130,6 +131,60 @@ async def upsert_students(body: list[StudentIn], _p: Principal = Depends(require
             for course_id in set(item.completedCourses) - have:
                 session.add(CompletedCourse(studentId=item.studentId, courseId=course_id))
     return {"count": len(body)}
+
+
+@app.get("/courses")
+async def list_courses(_p: Principal = Depends(require("STUDENT", "ACADEMIC_STAFF", "FINANCE_STAFF", "INTEGRATION_ADMIN"))) -> list[dict]:
+    async with state["session_factory"]() as session:
+        courses = (await session.execute(select(Course).order_by(Course.courseId))).scalars().all()
+        prereqs = (await session.execute(select(CoursePrerequisite))).scalars().all()
+    prereq_map: dict[str, list[str]] = {}
+    for p in prereqs:
+        prereq_map.setdefault(p.courseId, []).append(p.prerequisiteCourseId)
+    return [{"courseId": c.courseId, "courseName": c.courseName, "credits": c.credits,
+             "courseType": c.courseType, "capacity": c.capacity, "seatsTaken": c.seatsTaken,
+             "scheduleSlot": c.scheduleSlot, "prerequisites": sorted(prereq_map.get(c.courseId, []))}
+            for c in courses]
+
+
+@app.get("/registrations")
+async def get_registrations(studentId: str, semester: str | None = None,
+                            principal: Principal = Depends(require("STUDENT", "ACADEMIC_STAFF", "INTEGRATION_ADMIN"))) -> list[dict]:
+    if principal.role == "STUDENT" and principal.sub != studentId:
+        raise HTTPException(403, "FORBIDDEN")
+    query = select(Registration).where(Registration.studentId == studentId)
+    if semester:
+        query = query.where(Registration.semester == semester)
+    async with state["session_factory"]() as session:
+        regs = (await session.execute(query.order_by(Registration.semester))).scalars().all()
+        out = []
+        for reg in regs:
+            items = (await session.execute(select(RegistrationItem).where(
+                RegistrationItem.registrationId == reg.registrationId).order_by(RegistrationItem.courseId))).scalars().all()
+            out.append({
+                "registrationId": reg.registrationId,
+                "studentId": reg.studentId,
+                "semester": reg.semester,
+                "status": reg.status,
+                "items": [{"courseId": i.courseId, "credits": i.credits, "courseType": i.courseType,
+                           "status": i.status} for i in items],
+            })
+    return out
+
+
+@app.get("/students/{student_id}")
+async def get_student(student_id: str,
+                      principal: Principal = Depends(require("STUDENT", "ACADEMIC_STAFF", "INTEGRATION_ADMIN"))) -> dict:
+    if principal.role == "STUDENT" and principal.sub != student_id:
+        raise HTTPException(403, "FORBIDDEN")
+    async with state["session_factory"]() as session:
+        student = await session.get(Student, student_id)
+        if student is None:
+            raise HTTPException(404, "STUDENT_NOT_FOUND")
+        completed = (await session.execute(select(CompletedCourse.courseId).where(
+            CompletedCourse.studentId == student_id))).scalars().all()
+    return {"studentId": student.studentId, "fullName": student.fullName,
+            "completedCourses": sorted(completed)}
 
 
 @app.get("/contacts/export")

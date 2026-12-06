@@ -5,8 +5,8 @@ from functools import lru_cache
 
 from jsonschema import Draft202012Validator
 
-SCHEMA_DIR = pathlib.Path(os.environ.get(
-    "SCHEMA_DIR", pathlib.Path(__file__).resolve().parents[3] / "schemas"))
+SCHEMA_DIR = pathlib.Path(
+    os.environ["SCHEMA_DIR"] if "SCHEMA_DIR" in os.environ else pathlib.Path(__file__).resolve().parents[3] / "schemas")
 
 
 class SchemaError(Exception):

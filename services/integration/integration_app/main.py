@@ -73,6 +73,11 @@ async def page() -> str:
     return PAGE
 
 
+@app.get("/transactions")
+async def list_transactions(limit: int = 50, _p=Depends(require("INTEGRATION_ADMIN"))) -> list[dict]:
+    return await logstore.list_transactions(state["session_factory"], min(max(limit, 1), 200))
+
+
 @app.get("/transactions/{transaction_id}")
 async def transaction(transaction_id: str, _p=Depends(require("INTEGRATION_ADMIN"))) -> dict:
     view = await logstore.transaction_view(state["session_factory"], transaction_id)

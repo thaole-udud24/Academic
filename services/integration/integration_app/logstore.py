@@ -54,6 +54,29 @@ async def transaction_view(session_factory, transaction_id: str) -> dict | None:
     return {"transactionId": transaction_id, "status": overall_status([r.step for r in rows], manual), "steps": steps}
 
 
+async def list_transactions(session_factory, limit: int = 50) -> list[dict]:
+    async with session_factory() as session:
+        rows = (await session.execute(select(TransactionLog).order_by(TransactionLog.loggedAt.desc()).limit(limit * 10))).scalars().all()
+    grouped: dict[str, list[TransactionLog]] = {}
+    for r in rows:
+        grouped.setdefault(r.transactionId, []).append(r)
+    out = []
+    for tx_id, tx_rows in list(grouped.items())[:limit]:
+        ordered = sorted(tx_rows, key=lambda x: x.loggedAt)
+        manual = any(r.step == "RECEIVABLE_APPLIED" and r.result == "SKIPPED" for r in ordered)
+        last = ordered[-1]
+        out.append({
+            "transactionId": tx_id,
+            "type": ordered[0].type,
+            "status": overall_status([r.step for r in ordered], manual),
+            "stepCount": len(ordered),
+            "lastStep": last.step,
+            "lastResult": last.result,
+            "updatedAt": aware(last.loggedAt).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        })
+    return out
+
+
 async def alerts(session_factory, threshold: int, window_s: int, display_s: int) -> dict:
     now = now_utc()
     async with session_factory() as session:

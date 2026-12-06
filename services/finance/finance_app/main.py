@@ -87,13 +87,17 @@ async def list_rates(_p: Principal = Depends(require("FINANCE_STAFF"))) -> list[
 
 
 @app.get("/receivables")
-async def get_receivables(studentId: str, semester: str | None = None,
+async def get_receivables(studentId: str | None = None, semester: str | None = None,
                           principal: Principal = Depends(require("FINANCE_STAFF", "STUDENT"))) -> list[dict]:
-    if principal.role == "STUDENT" and principal.sub != studentId:  # SR-02
-        raise HTTPException(403, "FORBIDDEN")
-    query = select(Receivable).where(Receivable.studentId == studentId)
+    if principal.role == "STUDENT":
+        if not studentId or principal.sub != studentId:  # SR-02
+            raise HTTPException(403, "FORBIDDEN")
+    query = select(Receivable)
+    if studentId:
+        query = query.where(Receivable.studentId == studentId)
     if semester:
         query = query.where(Receivable.semester == semester)
+    query = query.order_by(Receivable.updatedAt.desc())
     async with state["session_factory"]() as session:
         rows = (await session.execute(query)).scalars().all()
         out = []

@@ -206,6 +206,37 @@ services:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8003/health')"]
     stop_grace_period: 35s
 
+  portal:
+    build:
+      context: .
+      dockerfile: services/portal/Dockerfile
+    command: ["uvicorn", "portal_app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?run make init-env}
+      ACADEMIC_URL: http://academic-api:8001
+      FINANCE_URL: http://finance-svc:8002
+      NOTIFICATION_URL: http://notification-svc:8003
+      INTEGRATION_URL: http://integration-svc:8004
+      MAILPIT_URL: http://mailpit:8025
+      RABBITMQ_API_URL: http://rabbitmq:15672/api
+      RABBITMQ_ADMIN_USER: admin
+      RABBITMQ_ADMIN_PASSWORD: ${RABBITMQ_ADMIN_PASSWORD:?run make init-env}
+    ports:
+      - "8090:8080"
+    depends_on:
+      academic-api:
+        condition: service_healthy
+      finance-svc:
+        condition: service_healthy
+      notification-svc:
+        condition: service_healthy
+      integration-svc:
+        condition: service_healthy
+    networks: [si-net]
+    healthcheck:
+      <<: *hc-http
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
+
   seed:
     build: ./scripts/seed
     restart: "no"

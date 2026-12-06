@@ -2,7 +2,7 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -11,7 +11,7 @@ from common.db import create_tables, make_engine, make_session_factory
 from common.envelope import now_utc
 from common.lifecycle import stop_all
 from common.logging import configure, get_logger
-from common.security import require
+from common.security import Principal, require
 from notification_app.consumer import NotificationHandler
 from notification_app.models import Base, Notification, RecipientContact, Template
 from notification_app.sender import SmtpSender
@@ -78,9 +78,18 @@ async def load_contacts(body: list[ContactIn], _p=Depends(require("ACADEMIC_STAF
 
 
 @app.get("/notifications")
-async def list_notifications(studentId: str, _p=Depends(require("INTEGRATION_ADMIN"))) -> list[dict]:
+async def list_notifications(studentId: str | None = None,
+                             principal: Principal = Depends(require("INTEGRATION_ADMIN", "STUDENT"))) -> list[dict]:
+    if principal.role == "STUDENT":
+        if not studentId or principal.sub != studentId:
+            raise HTTPException(403, "FORBIDDEN")
+    query = select(Notification)
+    if studentId:
+        query = query.where(Notification.studentId == studentId)
+    query = query.order_by(Notification.createdAt.desc()).limit(100)
     async with state["session_factory"]() as session:
-        rows = (await session.execute(select(Notification).where(Notification.studentId == studentId)
-                                      .order_by(Notification.createdAt))).scalars().all()
-    return [{"notificationId": r.notificationId, "transactionId": r.transactionId, "semester": r.semester,
-             "status": r.status, "failureReason": r.failureReason, "attemptCount": r.attemptCount} for r in rows]
+        rows = (await session.execute(query)).scalars().all()
+    return [{"notificationId": r.notificationId, "studentId": r.studentId, "transactionId": r.transactionId,
+             "semester": r.semester, "channel": r.channel, "status": r.status,
+             "failureReason": r.failureReason, "attemptCount": r.attemptCount,
+             "createdAt": r.createdAt.isoformat() if r.createdAt else None} for r in rows]
