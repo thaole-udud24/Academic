@@ -1,98 +1,99 @@
-/* Design System Tokens — THHT Portal (Linear / Stripe inspired) */
+/* ==========================================================================
+   1. DESIGN TOKENS — Architectural Hairlines, Pastel Blue (#89AAEA) & Navy
+   ========================================================================== */
 :root {
-  /* Brand & Accent */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-subtle: #eff6ff;
-  --color-primary-border: #bfdbfe;
+  --menu: #89AAEA;
+  --v: #2F54A8;
+  --v-hover: #23428A;
+  --v2: #6E92DF;
+  --v3: #89AAEA;
+  --pastel: #D9E5FA;
+  --navy: #142246;
+  --yellow: #FFE08A;
+  --ok: #16A34A;
+  --warn: #D97706;
+  --bad: #E11D48;
 
-  /* Neutrals */
-  --color-bg: #f1f5f9;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #e2e8f0;
-  --color-surface-hover: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Typography */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-
-  /* Semantics */
-  --color-success: #10b981;
-  --color-success-bg: #ecfdf5;
-  --color-success-text: #065f46;
-
-  --color-warning: #f59e0b;
-  --color-warning-bg: #fffbeb;
-  --color-warning-text: #92400e;
-
-  --color-error: #f43f5e;
-  --color-error-bg: #fff1f2;
-  --color-error-text: #9f1239;
-
-  --color-info: #0ea5e9;
-  --color-info-bg: #f0f9ff;
-  --color-info-text: #075985;
-
-  /* Spacing & Sizing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  --sidebar-width: 268px;
-  --sidebar-collapsed: 68px;
-  --topbar-height: 56px;
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-sidebar: 26px;
+  --radius-frame: 28px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  --color-success: #16A34A;
+  --color-success-bg: rgba(22, 163, 74, .10);
+  --color-success-text: #15803D;
+  --color-warning: #D97706;
+  --color-warning-bg: rgba(217, 119, 6, .12);
+  --color-warning-text: #B45309;
+  --color-error: #E11D48;
+  --color-error-bg: rgba(225, 29, 72, .10);
+  --color-error-text: #BE123C;
+  --color-info: #2F54A8;
+  --color-info-bg: rgba(137, 170, 234, .22);
+  --color-info-text: #1B2A55;
+}
 
-  /* Font */
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+[data-theme="light"] {
+  --bg: #EBF1FB;
+  --frame: #F7F9FE;
+  --sidebar: #FFFFFF;
+  --card: #FFFFFF;
+  --line: #DDE6F6;
+  --line-strong: #C5D5F2;
+  --text: #142246;
+  --muted: #5A6B91;
+  --chip: #EDF2FC;
+  --rail: #142246;
+  --rail-fg: #DCE6FB;
+  --elevation: 0 1px 2px rgba(20, 34, 70, .04);
+  --frame-elevation: 0 20px 50px -20px rgba(20, 34, 70, .12);
+  --accent-text: #2F54A8;
+  --grid-dot: rgba(47, 84, 168, .12);
+}
+
+[data-theme="mid"] {
+  --bg: #BDCEF2;
+  --frame: #DFE8FA;
+  --sidebar: #F4F7FE;
+  --card: #FAFBFD;
+  --line: #C8D6F3;
+  --line-strong: #AFC4EE;
+  --text: #142246;
+  --muted: #49597E;
+  --chip: #E4ECFB;
+  --rail: #1B2A55;
+  --rail-fg: #E4ECFB;
+  --elevation: 0 1px 2px rgba(20, 34, 70, .06);
+  --frame-elevation: 0 22px 54px -18px rgba(20, 34, 70, .18);
+  --accent-text: #23428A;
+  --grid-dot: rgba(27, 42, 85, .14);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #3b82f6;
-  --color-primary-hover: #2563eb;
-  --color-primary-subtle: rgba(59, 130, 246, 0.14);
-  --color-primary-border: rgba(59, 130, 246, 0.35);
-
-  --color-bg: #0b1120;
-  --color-surface: #111827;
-  --color-surface-subtle: #1e293b;
-  --color-surface-hover: #1f2937;
-  --color-border: #1f2937;
-  --color-border-strong: #334155;
-
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
-
-  --color-success-bg: rgba(16, 185, 129, 0.14);
-  --color-success-text: #6ee7b7;
-  --color-warning-bg: rgba(245, 158, 11, 0.14);
-  --color-warning-text: #fcd34d;
-  --color-error-bg: rgba(244, 63, 94, 0.14);
-  --color-error-text: #fda4af;
-  --color-info-bg: rgba(14, 165, 233, 0.14);
-  --color-info-text: #7dd3fc;
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --bg: #0A1128;
+  --frame: #0F1938;
+  --sidebar: #142147;
+  --card: #16244D;
+  --line: rgba(137, 170, 234, .16);
+  --line-strong: rgba(137, 170, 234, .28);
+  --text: #EDF2FD;
+  --muted: #93A5CE;
+  --chip: rgba(137, 170, 234, .12);
+  --rail: #0B132B;
+  --rail-fg: #89AAEA;
+  --elevation: 0 1px 0 rgba(255, 255, 255, .03);
+  --frame-elevation: 0 24px 60px -16px rgba(0, 0, 0, .55);
+  --accent-text: #89AAEA;
+  --grid-dot: rgba(137, 170, 234, .14);
+  --color-success-text: #4ADE80;
+  --color-warning-text: #FBBF24;
+  --color-error-text: #FB7185;
+  --color-info-text: #C9D8F6;
 }

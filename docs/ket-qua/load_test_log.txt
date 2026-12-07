@@ -1,0 +1,10 @@
+[100] gửi 100 đăng ký đồng thời (SV101…SV200)
+[100] HTTP xong sau 3.55s: 96/100 thành công; chờ luồng đầu cuối…
+{"load": 100, "http_ok": 96, "notified": 96, "final_status_counts": {"NOTIFIED": 96, "HTTP_500": 4}, "e2e_window_seconds": 8.468, "throughput_per_s": 11.336797354747285}
+  HTTP  : {'count': 96, 'min': 0.617, 'mean': 2.198, 'p50': 2.2, 'p95': 3.335, 'p99': 3.418, 'max': 3.455, 'under_1s_pct': 10.417}
+  E2E   : {'count': 96, 'min': 0.89, 'mean': 3.972, 'p50': 4.386, 'p95': 5.631, 'p99': 5.678, 'max': 5.749, 'under_1s_pct': 1.042}
+[500] gửi 500 đăng ký đồng thời (SV201…SV700)
+[500] HTTP xong sau 19.19s: 436/500 thành công; chờ luồng đầu cuối…
+{"load": 500, "http_ok": 436, "notified": 436, "final_status_counts": {"NOTIFIED": 436, "HTTP_500": 64}, "e2e_window_seconds": 36.919, "throughput_per_s": 11.809637314120101}
+  HTTP  : {'count': 436, 'min': 2.577, 'mean': 11.082, 'p50': 10.75, 'p95': 17.87, 'p99': 18.695, 'max': 18.899, 'under_1s_pct': 0.0}
+  E2E   : {'count': 436, 'min': 0.139, 'mean': 11.133, 'p50': 11.301, 'p95': 19.418, 'p99': 19.655, 'max': 19.689, 'under_1s_pct': 3.67}

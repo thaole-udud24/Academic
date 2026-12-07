@@ -1,0 +1,354 @@
+
+=== Chuẩn bị – Đơn giá hiện có (chưa có học kỳ 2026-2)
+$ GET :8002/rates
+[
+  {
+    "semester": "2026-1",
+    "courseType": "PRACTICE",
+    "unitPrice": 650000,
+    "active": true
+  },
+  {
+    "semester": "2026-1",
+    "courseType": "THEORY",
+    "unitPrice": 500000,
+    "active": true
+  }
+]
+
+=== Tạo lỗi – SV950 đăng ký IT101 ở học kỳ 2026-2 (chưa có đơn giá)
+$ POST :8001/registrations
+{
+  "transactionId": "trx-20261206-705ed1",
+  "status": "CONFIRMED",
+  "registrationId": "a012bbdd-babf-46a3-aca3-52a9795ead33",
+  "courses": [
+    {
+      "courseId": "IT101",
+      "credits": 3,
+      "type": "THEORY"
+    }
+  ]
+}
+
+=== OP-01 – Theo dõi DLQ: phát hiện message mới
+$ GET :8004/dlq
+[
+  {
+    "queue": "il.registration.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "finance.registration.in.dlq",
+    "messages": 1
+  },
+  {
+    "queue": "il.receivable.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "notification.receivable.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "il.notification.result.in.dlq",
+    "messages": 0
+  }
+]
+
+=== OP-01 – Cảnh báo
+$ GET :8004/alerts
+{
+  "alerts": [
+    {
+      "code": "NEW_DLQ_MESSAGE",
+      "count": 1,
+      "displaySeconds": 60
+    }
+  ]
+}
+
+=== OP-02 – Xem nội dung DLQ (không xóa message)
+$ GET :8004/dlq/finance.registration.in.dlq
+[
+  {
+    "eventId": "evt-d24f7519",
+    "transactionId": "trx-20261206-705ed1",
+    "type": "RegistrationConfirmed",
+    "errorCategory": "BUSINESS",
+    "errorCode": "MISSING_RATE",
+    "attempt": 0
+  }
+]
+
+=== OP-04 – Tra cứu giao dịch trước khi phát lại
+$ GET :8004/transactions/trx-20261206-705ed1
+{
+  "transactionId": "trx-20261206-705ed1",
+  "status": "IN_DLQ",
+  "steps": [
+    {
+      "loggedAt": "2026-12-06T09:50:30.020Z",
+      "sourceSystem": "academic",
+      "step": "OUTBOX_WRITTEN",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.022Z",
+      "sourceSystem": "integration",
+      "step": "VALIDATED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.029Z",
+      "sourceSystem": "academic",
+      "step": "PUBLISHED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.036Z",
+      "sourceSystem": "integration",
+      "step": "TRANSFORMED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.059Z",
+      "sourceSystem": "integration",
+      "step": "FORWARDED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.093Z",
+      "sourceSystem": "finance",
+      "step": "DLQ",
+      "result": "ERROR",
+      "eventId": "evt-d24f7519",
+      "errorCode": "MISSING_RATE",
+      "attemptCount": 0
+    }
+  ]
+}
+
+=== Khắc phục – Cán bộ Tài chính thêm đơn giá THEORY cho 2026-2
+$ POST :8002/rates
+{
+  "semester": "2026-2",
+  "courseType": "THEORY",
+  "unitPrice": 500000,
+  "active": true
+}
+
+=== OP-03 – Phát lại message DLQ
+$ POST :8004/dlq/replay
+{
+  "replayed": 1
+}
+
+=== Kiểm tra – Giao dịch sau khi phát lại
+$ GET :8004/transactions/trx-20261206-705ed1
+{
+  "transactionId": "trx-20261206-705ed1",
+  "status": "NOTIFIED",
+  "steps": [
+    {
+      "loggedAt": "2026-12-06T09:50:30.020Z",
+      "sourceSystem": "academic",
+      "step": "OUTBOX_WRITTEN",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.022Z",
+      "sourceSystem": "integration",
+      "step": "VALIDATED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.029Z",
+      "sourceSystem": "academic",
+      "step": "PUBLISHED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.036Z",
+      "sourceSystem": "integration",
+      "step": "TRANSFORMED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.059Z",
+      "sourceSystem": "integration",
+      "step": "FORWARDED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:30.093Z",
+      "sourceSystem": "finance",
+      "step": "DLQ",
+      "result": "ERROR",
+      "eventId": "evt-d24f7519",
+      "errorCode": "MISSING_RATE",
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.071Z",
+      "sourceSystem": "integration",
+      "step": "REPLAYED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.100Z",
+      "sourceSystem": "finance",
+      "step": "RECEIVABLE_APPLIED",
+      "result": "OK",
+      "eventId": "evt-d24f7519",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.127Z",
+      "sourceSystem": "integration",
+      "step": "VALIDATED",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.131Z",
+      "sourceSystem": "finance",
+      "step": "RESULT_PUBLISHED",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.133Z",
+      "sourceSystem": "integration",
+      "step": "TRANSFORMED",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.146Z",
+      "sourceSystem": "integration",
+      "step": "FORWARDED",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.202Z",
+      "sourceSystem": "integration",
+      "step": "VALIDATED",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R-N",
+      "errorCode": null,
+      "attemptCount": 0
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.208Z",
+      "sourceSystem": "integration",
+      "step": "NOTIFICATION_SENT",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R-N",
+      "errorCode": null,
+      "attemptCount": 1
+    },
+    {
+      "loggedAt": "2026-12-06T09:50:31.211Z",
+      "sourceSystem": "notification",
+      "step": "NOTIFICATION_SENT",
+      "result": "OK",
+      "eventId": "evt-d24f7519-R",
+      "errorCode": null,
+      "attemptCount": 0
+    }
+  ]
+}
+
+=== Kiểm tra – Khoản thu đã được tạo
+$ GET :8002/receivables?studentId=SV950&semester=2026-2
+[
+  {
+    "receivableId": "9a502d8e-f987-4353-905d-2b61e000b77d",
+    "studentId": "SV950",
+    "semester": "2026-2",
+    "totalAmount": 1500000,
+    "currency": "VND",
+    "status": "UNPAID",
+    "dueDate": "2026-12-21",
+    "needsManualReview": false,
+    "manualReviewReason": null,
+    "items": [
+      {
+        "courseId": "IT101",
+        "credits": 3,
+        "courseType": "THEORY",
+        "unitPrice": 500000,
+        "amount": 1500000
+      }
+    ]
+  }
+]
+
+=== Kiểm tra – DLQ đã trống
+$ GET :8004/dlq
+[
+  {
+    "queue": "il.registration.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "finance.registration.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "il.receivable.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "notification.receivable.in.dlq",
+    "messages": 0
+  },
+  {
+    "queue": "il.notification.result.in.dlq",
+    "messages": 0
+  }
+]
