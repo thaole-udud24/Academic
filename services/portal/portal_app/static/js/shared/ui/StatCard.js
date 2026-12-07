@@ -1,14 +1,14 @@
 import { esc } from "../../services/api.js";
 
 const SPARK_COLORS = {
-  blue: "#3b82f6",
-  emerald: "#10b981",
-  sky: "#0ea5e9",
+  blue: "#3F63B5",
+  emerald: "#22C55E",
+  sky: "#89AAEA",
   amber: "#f59e0b",
 };
 
 export function StatCard({ label, value, meta = "", iconSvg = "", tone = "blue" }) {
-  const stroke = SPARK_COLORS[tone] || "#3b82f6";
+  const stroke = SPARK_COLORS[tone] || "#3F63B5";
   return `
     <div class="stat-card">
       <div class="stat-left">

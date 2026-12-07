@@ -1,98 +1,89 @@
-/* Design System Tokens — THHT Portal (Linear / Stripe inspired) */
+/* Design tokens — THHT Portal, bố cục theo mẫu NETWATCH, tông xanh dương pastel.
+   Màu gốc: #89AAEA (thanh menu). Các màu còn lại phối cùng sắc độ (hue ~220°).
+   Ba giao diện: light (sáng), mid (trung tính), dark (tối).
+   Tên biến --color-* giữ nguyên để các module JS không phải sửa. */
 :root {
-  /* Brand & Accent */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-subtle: #eff6ff;
-  --color-primary-border: #bfdbfe;
+  --menu: #89AAEA;     /* màu menu theo yêu cầu; chữ #1B2A55 trên nền này: 6,0:1 */
+  --v: #3F63B5;        /* nút chính, chữ trắng trên nền này: 5,7:1 */
+  --v-hover: #34539A;
+  --v2: #6E92DF;
+  --v3: #89AAEA;
+  --pastel: #C9D8F6;
+  --navy: #1B2A55;
+  --yellow: #FFE08A;   /* vàng pastel nhấn, chữ navy trên nền này: 10,8:1 */
+  --ok: #22C55E; --warn: #F59E0B; --bad: #F43F5E;
 
-  /* Neutrals */
-  --color-bg: #f1f5f9;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #e2e8f0;
-  --color-surface-hover: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Typography */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
 
-  /* Semantics */
-  --color-success: #10b981;
-  --color-success-bg: #ecfdf5;
-  --color-success-text: #065f46;
-
-  --color-warning: #f59e0b;
-  --color-warning-bg: #fffbeb;
-  --color-warning-text: #92400e;
-
-  --color-error: #f43f5e;
-  --color-error-bg: #fff1f2;
-  --color-error-text: #9f1239;
-
-  --color-info: #0ea5e9;
-  --color-info-bg: #f0f9ff;
-  --color-info-text: #075985;
-
-  /* Spacing & Sizing */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  --sidebar-width: 268px;
-  --sidebar-collapsed: 68px;
-  --topbar-height: 56px;
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-frame: 30px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
-  --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+  /* Ngữ nghĩa trạng thái */
+  --color-success: #22C55E; --color-success-bg: rgba(34, 197, 94, .14); --color-success-text: #15803D;
+  --color-warning: #F59E0B; --color-warning-bg: rgba(245, 158, 11, .16); --color-warning-text: #B45309;
+  --color-error: #F43F5E;   --color-error-bg: rgba(244, 63, 94, .14);   --color-error-text: #E11D48;
+  --color-info: #6E92DF;    --color-info-bg: rgba(137, 170, 234, .2);   --color-info-text: #34539A;
+}
 
-  /* Font */
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+[data-theme="light"] {
+  --bg: #EAF0FC; --frame: #FFFFFF; --card: #FFFFFF; --line: #DDE6F8;
+  --text: #1B2A55; --muted: #5A6889; --grid: #EEF2FC; --track: #E8EEFB; --bar: #3F5487; --chip: #EEF3FD;
+  --sh: 0 12px 30px rgba(63, 99, 181, .08); --frame-sh: 0 30px 80px rgba(63, 99, 181, .12);
+  --accent-text: var(--v);
+  /* Thẻ hero pastel, chữ tối */
+  --hero: linear-gradient(150deg, #DCE6FB 0%, #B9CCF3 50%, #89AAEA 100%);
+  --hero-text: #1B2A55; --hero-sub: #34446F; --hero-glow: rgba(255, 255, 255, .55);
+  --hero-sh: 0 20px 40px rgba(63, 99, 181, .22);
+}
+
+[data-theme="mid"] {
+  --bg: #A9BFEE; --frame: #CFDCF6; --card: #F7F9FE; --line: #D6E0F6;
+  --text: #1B2A55; --muted: #4E5C7E; --grid: #E6EDFC; --track: #E1E9FB; --bar: #3F5487; --chip: #E6EDFC;
+  --sh: 0 12px 30px rgba(40, 70, 140, .15); --frame-sh: 0 30px 80px rgba(40, 70, 140, .25);
+  --accent-text: var(--v);
+  --hero: linear-gradient(150deg, #E4ECFC 0%, #B9CCF3 50%, #89AAEA 100%);
+  --hero-text: #1B2A55; --hero-sub: #34446F; --hero-glow: rgba(255, 255, 255, .55);
+  --hero-sh: 0 20px 40px rgba(40, 70, 140, .25);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #3b82f6;
-  --color-primary-hover: #2563eb;
-  --color-primary-subtle: rgba(59, 130, 246, 0.14);
-  --color-primary-border: rgba(59, 130, 246, 0.35);
+  --bg: #0B1430; --frame: #121E42; --card: #1A2954; --line: rgba(137, 170, 234, .18);
+  --text: #EAF0FD; --muted: #A3B3D9; --grid: rgba(255, 255, 255, .07); --track: rgba(255, 255, 255, .1);
+  --bar: #3D5596; --chip: rgba(137, 170, 234, .16);
+  --sh: 0 0 0 1px rgba(137, 170, 234, .14), 0 18px 40px rgba(0, 0, 0, .35);
+  --frame-sh: 0 0 0 1px rgba(137, 170, 234, .25), 0 0 80px rgba(63, 99, 181, .28);
+  --accent-text: var(--v3);
+  --hero: linear-gradient(150deg, #3F63B5 0%, #2C4482 55%, #1E3166 100%);
+  --hero-text: #FFFFFF; --hero-sub: rgba(255, 255, 255, .82); --hero-glow: rgba(137, 170, 234, .4);
+  --hero-sh: 0 20px 40px rgba(0, 0, 0, .35);
+  --color-success-text: #4ADE80; --color-warning-text: #FBBF24; --color-error-text: #FB7185; --color-info-text: #B9CCF3;
+}
 
-  --color-bg: #0b1120;
-  --color-surface: #111827;
-  --color-surface-subtle: #1e293b;
-  --color-surface-hover: #1f2937;
-  --color-border: #1f2937;
-  --color-border-strong: #334155;
-
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
-
-  --color-success-bg: rgba(16, 185, 129, 0.14);
-  --color-success-text: #6ee7b7;
-  --color-warning-bg: rgba(245, 158, 11, 0.14);
-  --color-warning-text: #fcd34d;
-  --color-error-bg: rgba(244, 63, 94, 0.14);
-  --color-error-text: #fda4af;
-  --color-info-bg: rgba(14, 165, 233, 0.14);
-  --color-info-text: #7dd3fc;
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+/* Ánh xạ sang tên biến cũ mà các module JS đang dùng */
+:root, [data-theme] {
+  --color-primary: var(--v);
+  --color-primary-hover: var(--v-hover);
+  --color-primary-subtle: var(--chip);
+  --color-primary-border: var(--v3);
+  --color-bg: var(--bg);
+  --color-surface: var(--card);
+  --color-surface-subtle: var(--chip);
+  --color-surface-hover: var(--chip);
+  --color-border: var(--line);
+  --color-border-strong: var(--v3);
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--text);
+  --color-text-muted: var(--muted);
+  --shadow-xs: var(--sh);
+  --shadow-sm: var(--sh);
+  --shadow-md: var(--frame-sh);
 }

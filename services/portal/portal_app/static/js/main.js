@@ -104,27 +104,32 @@ async function refreshHealth() {
   try {
     const { data } = await api("/api/system/health");
     store.health = data;
+    // Cập nhật mọi chấm trạng thái của dịch vụ: thanh trạng thái và sơ đồ luồng (sơ đồ có thể vẽ trước khi có kết quả).
     for (const [svc, ok] of Object.entries(data)) {
-      const dot = document.querySelector(`.status-dot[data-svc="${svc}"]`);
-      if (dot) dot.className = "status-dot " + (ok ? "ok" : "down");
+      document.querySelectorAll(`.status-dot[data-svc="${svc}"]`).forEach((dot) => {
+        dot.className = "status-dot " + (ok ? "ok" : "down");
+      });
     }
   } catch { /* ignore */ }
 }
 
-function toggleTheme() {
-  const html = document.documentElement;
-  const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-  html.setAttribute("data-theme", next);
-  localStorage.setItem("thht_theme", next);
-  document.getElementById("icon-sun").classList.toggle("hidden", next === "light");
-  document.getElementById("icon-moon").classList.toggle("hidden", next === "dark");
+const THEMES = ["light", "mid", "dark"];
+
+function setTheme(theme) {
+  const t = THEMES.includes(theme) ? theme : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("thht_theme", t); } catch { /* ignore */ }
+  document.querySelectorAll("#themes button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
 }
 
 // Bindings
 document.querySelectorAll(".nav-item").forEach((b) => { b.onclick = () => navigate(b.dataset.page); });
 document.getElementById("sidebar-collapse").onclick = () => document.getElementById("sidebar").classList.toggle("collapsed");
-document.getElementById("mobile-menu-btn").onclick = () => document.getElementById("sidebar").classList.add("open");
-document.getElementById("theme-toggle").onclick = toggleTheme;
+document.getElementById("mobile-menu-btn").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("themes").onclick = (e) => {
+  const b = e.target.closest("button[data-t]");
+  if (b) setTheme(b.dataset.t);
+};
 document.getElementById("role-select").onchange = (e) => {
   const role = e.target.value;
   const sub = ROLE_CONFIG[role].defaultSub;
@@ -140,7 +145,7 @@ document.getElementById("sub-input").onkeydown = (e) => {
 document.getElementById("modal-close-x").onclick = closeModal;
 document.getElementById("modal-backdrop").onclick = (e) => { if (e.target.id === "modal-backdrop") closeModal(); };
 
-if (localStorage.getItem("thht_theme") === "dark") toggleTheme();
+setTheme(document.documentElement.getAttribute("data-theme"));
 refreshHealth();
 setInterval(refreshHealth, 10000);
 loginAs("STUDENT", "SV001").catch((e) => showToast("Khởi tạo thất bại: " + e.message, "error"));
