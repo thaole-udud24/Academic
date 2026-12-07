@@ -2,6 +2,8 @@
 import base64
 import json
 import os
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -23,7 +25,20 @@ def call(method: str, path: str, body: dict | None = None) -> None:
         response.read()
 
 
+def wait_for_api(attempts: int = 60, delay_s: float = 2.0) -> None:
+    """Healthcheck ping của RabbitMQ có thể báo healthy trước khi plugin management mở cổng HTTP."""
+    for attempt in range(1, attempts + 1):
+        try:
+            call("GET", "/overview")
+            return
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as exc:
+            print(f"management API chưa sẵn sàng ({attempt}/{attempts}): {exc}", flush=True)
+            time.sleep(delay_s)
+    raise SystemExit("management API không phản hồi")
+
+
 def main() -> None:
+    wait_for_api()
     with open("/app/topology.json", encoding="utf-8") as handle:
         topology = json.load(handle)
     for user in topology["users"]:

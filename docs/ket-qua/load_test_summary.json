@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "startedAt": "2026-12-06T16:40:43+07:00",
+    "courses": [
+      "IT101",
+      "IT102"
+    ],
+    "semester": "2026-1",
+    "loads": [
+      100,
+      500
+    ],
+    "firstStudent": 101
+  },
+  "results": [
+    {
+      "load": 100,
+      "students": "SV101..SV200",
+      "courses": [
+        "IT101",
+        "IT102"
+      ],
+      "http_ok": 96,
+      "http_failed": 4,
+      "notified": 96,
+      "final_status_counts": {
+        "NOTIFIED": 96,
+        "HTTP_500": 4
+      },
+      "burst_wall_seconds": 3.546787199999926,
+      "e2e_window_seconds": 8.468,
+      "throughput_per_s": 11.336797354747285,
+      "http_seconds": {
+        "count": 96,
+        "min": 0.6168390999996518,
+        "mean": 2.197638055208325,
+        "p50": 2.1998329999996713,
+        "p95": 3.335086600000068,
+        "p99": 3.4175811000000067,
+        "max": 3.455380299999888,
+        "under_1s_pct": 10.416666666666666
+      },
+      "e2e_seconds": {
+        "count": 96,
+        "min": 0.89,
+        "mean": 3.9717708333333337,
+        "p50": 4.386,
+        "p95": 5.631,
+        "p99": 5.678,
+        "max": 5.749,
+        "under_1s_pct": 1.0416666666666667
+      }
+    },
+    {
+      "load": 500,
+      "students": "SV201..SV700",
+      "courses": [
+        "IT101",
+        "IT102"
+      ],
+      "http_ok": 436,
+      "http_failed": 64,
+      "notified": 436,
+      "final_status_counts": {
+        "NOTIFIED": 436,
+        "HTTP_500": 64
+      },
+      "burst_wall_seconds": 19.189831900000172,
+      "e2e_window_seconds": 36.919,
+      "throughput_per_s": 11.809637314120101,
+      "http_seconds": {
+        "count": 436,
+        "min": 2.5770025000001624,
+        "mean": 11.082267012844039,
+        "p50": 10.750335000000177,
+        "p95": 17.87021249999998,
+        "p99": 18.694629300000088,
+        "max": 18.898547899999812,
+        "under_1s_pct": 0.0
+      },
+      "e2e_seconds": {
+        "count": 436,
+        "min": 0.139,
+        "mean": 11.132603211009174,
+        "p50": 11.301,
+        "p95": 19.418,
+        "p99": 19.655,
+        "max": 19.689,
+        "under_1s_pct": 3.669724770642202
+      }
+    }
+  ]
+}
